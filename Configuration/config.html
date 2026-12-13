@@ -1,0 +1,18 @@
+<div is="emby-scroller" class="view flex flex-direction-column scrollFrameY flex-grow" data-controller="__plugin/igdbconfigjs" data-title="IGDB">
+  <div class="scrollSlider flex-grow flex-direction-column padded-left padded-left-page padded-right padded-top-page padded-bottom-page">
+    <form class="igdbConfigurationForm readOnlyContent">
+      <h2 class="sectionTitle">IGDB API credentials</h2>
+      <p class="fieldDescription">Register a Twitch developer application and enter its Client ID and Client Secret. These are stored in the Emby plugin configuration, not in GitHub.</p>
+      <div class="inputContainer">
+        <label class="inputLabel inputLabelUnfocused" for="igdbClientId">Twitch Client ID</label>
+        <input is="emby-input" id="igdbClientId" type="text" autocomplete="off" />
+      </div>
+      <div class="inputContainer">
+        <label class="inputLabel inputLabelUnfocused" for="igdbClientSecret">Twitch Client Secret (leave blank to keep current)</label>
+        <input is="emby-input" id="igdbClientSecret" type="password" autocomplete="new-password" />
+      </div>
+      <button is="emby-button" type="submit" class="raised button-submit"><span>Save</span></button>
+      <p class="igdbStatus fieldDescription" aria-live="polite"></p>
+    </form>
+  </div>
+</div>
