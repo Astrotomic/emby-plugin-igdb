@@ -6,6 +6,8 @@
     <Description>IGDB game metadata and artwork provider for Emby.</Description>
   </PropertyGroup>
   <ItemGroup>
+    <EmbeddedResource Include="Configuration/*.html" />
+    <EmbeddedResource Include="Configuration/*.js" />
     <PackageReference Include="MediaBrowser.Server.Core" Version="4.10.0.24-beta2" PrivateAssets="all" />
   </ItemGroup>
 </Project>
