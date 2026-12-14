@@ -142,17 +142,23 @@ namespace Emby.IGDB
                 return byId.Count == 1 ? byId[0] : null;
             }
             if (string.IsNullOrWhiteSpace(info.Name)) return null;
-            var found = await IgdbClient.Search(info.Name, token).ConfigureAwait(false);
-            var exact = found.Where(g => (string.Equals(g.Name?.Trim(), info.Name.Trim(), StringComparison.OrdinalIgnoreCase) || Names(g.AlternativeNames).Any(n => string.Equals(n, info.Name.Trim(), StringComparison.OrdinalIgnoreCase)))).ToArray();
-            if (info.Year.HasValue)
+            var platform = IgdbMatching.ResolvePlatform(info.Path, info.GameSystem, out var reason);
+            if (platform == null)
             {
-                var year = exact.Where(g => IgdbClient.Year(g) == info.Year).ToArray();
-                if (year.Length == 1) return year[0];
+                logger.Warn("IGDB automatic match rejected: title={0}; path={1}; reason={2}", info.Name, info.Path, reason);
                 return null;
             }
-            if (exact.Length == 1) return exact[0];
-            if (exact.Length > 1)
-                logger.Debug("Ambiguous IGDB match for {0}: {1} exact title matches. Use Identify to select an IGDB ID.", info.Name, exact.Length);
+            var found = await IgdbClient.Search(info.Name, token).ConfigureAwait(false);
+            var exact = found.Where(g => IgdbMatching.TitleEquals(info.Name, g.Name) ||
+                Names(g.AlternativeNames).Any(n => IgdbMatching.TitleEquals(info.Name, n))).ToArray();
+            var eligible = exact.Where(g => IgdbMatching.SupportsPlatform(g, platform)).ToArray();
+            if (info.Year.HasValue)
+                eligible = eligible.Where(g => IgdbClient.Year(g) == info.Year).ToArray();
+            if (eligible.Length == 1) return eligible[0];
+            logger.Info("IGDB automatic match rejected: title={0}; path={1}; platform={2}; year={3}; reason={4}; candidates={5}",
+                info.Name, info.Path, platform, info.Year,
+                eligible.Length == 0 ? "no unique title/platform/year match" : "ambiguous matches",
+                IgdbMatching.DescribeCandidates(found));
             return null;
         }
     }
