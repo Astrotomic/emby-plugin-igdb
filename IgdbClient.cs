@@ -61,7 +61,7 @@ namespace Emby.IGDB
     }
 
     [DataContract]
-    internal sealed class IgdbNamed { [DataMember(Name = "name")] public string Name { get; set; } }
+    internal sealed class IgdbNamed { [DataMember(Name = "id")] public long Id { get; set; } [DataMember(Name = "name")] public string Name { get; set; } }
     [DataContract]
     internal sealed class IgdbImage { [DataMember(Name = "image_id")] public string ImageId { get; set; } }
     [DataContract]
@@ -73,7 +73,7 @@ namespace Emby.IGDB
 
     internal static class IgdbClient
     {
-        private const string Fields = "id,name,slug,summary,first_release_date,genres.name,platforms.name,cover.image_id,artworks.image_id,screenshots.image_id,rating,aggregated_rating,themes.name,keywords.name,game_modes.name,player_perspectives.name,collections.name,franchises.name,involved_companies.company.name,involved_companies.developer,involved_companies.publisher,age_ratings.organization.name,age_ratings.rating_category.rating,alternative_names.name";
+        private const string Fields = "id,name,slug,summary,first_release_date,genres.name,platforms.name,cover.image_id,artworks.image_id,screenshots.image_id,rating,aggregated_rating,themes.name,keywords.name,game_modes.name,player_perspectives.name,collections.id,collections.name,franchises.id,franchises.name,involved_companies.company.name,involved_companies.developer,involved_companies.publisher,age_ratings.organization.name,age_ratings.rating_category.rating,alternative_names.name";
         private static readonly HttpClient Http = new HttpClient { Timeout = TimeSpan.FromSeconds(25) };
         private static readonly SemaphoreSlim Gate = new SemaphoreSlim(1, 1);
         private static string cachedClientId, cachedClientSecret, cachedToken;

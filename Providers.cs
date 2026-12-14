@@ -7,6 +7,7 @@ using MediaBrowser.Common.Net;
 using MediaBrowser.Controller.Entities;
 using MediaBrowser.Controller.Providers;
 using MediaBrowser.Model.Entities;
+using MediaBrowser.Model.Dto;
 using MediaBrowser.Model.Logging;
 using MediaBrowser.Model.Providers;
 
@@ -35,7 +36,7 @@ namespace Emby.IGDB
                     .Where(c => c != null && (c.Developer || c.Publisher))
                     .Select(c => c.Company?.Name).Where(n => !string.IsNullOrWhiteSpace(n))
                     .Distinct(StringComparer.OrdinalIgnoreCase).ToArray(),
-                Tags = Names(match.Themes, match.Keywords, match.GameModes, match.Perspectives, match.Collections, match.Franchises),
+                Tags = Names(match.Themes, match.Keywords, match.GameModes, match.Perspectives),
                 OfficialRating = CountryRating(match, info.MetadataCountryCode)
             };
             if (match.FirstReleaseDate.HasValue)
@@ -43,6 +44,8 @@ namespace Emby.IGDB
                 try { game.PremiereDate = DateTimeOffset.FromUnixTimeSeconds(match.FirstReleaseDate.Value); }
                 catch (ArgumentOutOfRangeException) { }
             }
+            // Supply imported collection metadata; Emby owns collection creation and membership.
+            game.ImportedCollections = CollectionLinks(match).ToArray();
             game.SetProviderId(Name, match.Id.ToString(System.Globalization.CultureInfo.InvariantCulture));
             return new MetadataResult<Game> { Item = game, HasMetadata = true };
         }
@@ -62,6 +65,25 @@ namespace Emby.IGDB
 
         public Task<HttpResponseInfo> GetImageResponse(string url, CancellationToken token) =>
             throw new NotSupportedException("IGDB metadata searches do not return direct image responses.");
+
+        private static IEnumerable<LinkedItemInfo> CollectionLinks(IgdbGame game)
+        {
+            var groups = new[] {
+                new { Key = "IGDBCollection", Items = game.Collections },
+                new { Key = "IGDBFranchise", Items = game.Franchises }
+            };
+            foreach (var group in groups)
+            {
+                foreach (var entry in (group.Items ?? new List<IgdbNamed>())
+                    .Where(x => x != null && x.Id > 0 && !string.IsNullOrWhiteSpace(x.Name))
+                    .GroupBy(x => x.Id).Select(x => x.First()))
+                {
+                    var link = new LinkedItemInfo { Name = entry.Name.Trim() };
+                    link.SetProviderId(group.Key, entry.Id.ToString(System.Globalization.CultureInfo.InvariantCulture));
+                    yield return link;
+                }
+            }
+        }
 
         private static string[] Names(params List<IgdbNamed>[] groups) =>
             groups.Where(g => g != null).SelectMany(g => g)
