@@ -110,15 +110,27 @@ namespace Emby.IGDB
                 case "IT": case "ITA": case "BE": case "BEL": case "SE": case "SWE":
                 case "NO": case "NOR": case "DK": case "DNK": case "FI": case "FIN":
                 case "PL": case "POL": case "PT": case "PRT": case "IE": case "IRL": board = "PEGI"; break;
-                default: return null;
+                default: board = null; break;
             }
-            var ratings = (game.AgeRatings ?? new List<IgdbAgeRating>())
-                .Where(r => string.Equals(r?.Organization?.Name, board, StringComparison.OrdinalIgnoreCase))
-                .Select(r => r.Category?.Rating?.Trim()).Where(r => !string.IsNullOrWhiteSpace(r))
-                .Distinct(StringComparer.OrdinalIgnoreCase).ToArray();
-            if (ratings.Length != 1) return null;
-            return ratings[0].StartsWith(board, StringComparison.OrdinalIgnoreCase)
-                ? ratings[0] : board + " " + ratings[0];
+            var available = (game.AgeRatings ?? new List<IgdbAgeRating>())
+                .Where(r => !string.IsNullOrWhiteSpace(r?.Organization?.Name) &&
+                    !string.IsNullOrWhiteSpace(r.Category?.Rating))
+                .ToArray();
+            var boards = new[] { board, "PEGI", "ESRB", "USK", "CERO", "ACB", "GRAC" }
+                .Concat(available.Select(r => r.Organization.Name.Trim()).OrderBy(n => n, StringComparer.OrdinalIgnoreCase))
+                .Where(n => !string.IsNullOrWhiteSpace(n))
+                .Distinct(StringComparer.OrdinalIgnoreCase);
+            foreach (var candidate in boards)
+            {
+                var ratings = available
+                    .Where(r => string.Equals(r.Organization.Name.Trim(), candidate, StringComparison.OrdinalIgnoreCase))
+                    .Select(r => r.Category.Rating.Trim())
+                    .Distinct(StringComparer.OrdinalIgnoreCase).ToArray();
+                if (ratings.Length != 1) continue;
+                return ratings[0].StartsWith(candidate + " ", StringComparison.OrdinalIgnoreCase)
+                    ? ratings[0] : candidate + " " + ratings[0];
+            }
+            return null;
         }
 
         private async Task<IgdbGame> FindExact(GameInfo info, CancellationToken token)
