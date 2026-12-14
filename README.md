@@ -4,7 +4,7 @@ IGDB game metadata and artwork provider for Emby Server, based on the architectu
 
 ## Features
 
-- Registers an IGDB external identifier for Game items.
+- Registers an IGDB external identifier and website link for Game items. Numeric ID links may show an IGDB suggested-game page requiring one additional click.
 - Offers IGDB search results in Emby's Identify dialog.
 - Downloads game titles, English descriptions, first release dates and genres.
 - Downloads cover images and backdrop artwork/screenshots.
@@ -13,7 +13,7 @@ IGDB game metadata and artwork provider for Emby Server, based on the architectu
 
 ## Setup
 
-1. Register an application at the [Twitch developer console](https://dev.twitch.tv/console/apps) and obtain its Client ID and Client Secret. IGDB uses Twitch's server-to-server OAuth Client Credentials flow. No redirect URL is used by this plugin.
+1. Register an application at the [Twitch developer console](https://dev.twitch.tv/console/apps) and obtain its Client ID and Client Secret. IGDB uses Twitch's server-to-server OAuth Client Credentials flow. For registration, use a unique name such as Emby IGDB, your Emby HTTPS URL as the OAuth redirect URL, Application Integration as the category, and Confidential as the client type. Click Add for the redirect URL. No redirect URL is actually used by this plugin. The plugin settings page also includes these instructions.
 2. Download Emby.IGDB.dll from the [latest GitHub release](https://github.com/Astrotomic/emby-plugin-igdb/releases/latest), copy it into Emby's plugins directory, and restart Emby.
 3. Open Plugins > IGDB > Settings and save the Client ID and Client Secret. The secret is stored in the Emby plugin configuration, not in GitHub or GitHub Actions. A blank secret field keeps the existing value.
 4. Open your Games library settings. Enable IGDB for metadata and images (if those options are available for your Emby version and library type), and select its priority relative to NFO.

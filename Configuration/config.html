@@ -2,7 +2,21 @@
   <div class="scrollSlider flex-grow flex-direction-column padded-left padded-left-page padded-right padded-top-page padded-bottom-page">
     <form class="igdbConfigurationForm readOnlyContent">
       <h2 class="sectionTitle">IGDB API credentials</h2>
-      <p class="fieldDescription">Register a Twitch developer application and enter its Client ID and Client Secret. These are stored in the Emby plugin configuration, not in GitHub.</p>
+      <p>IGDB uses Twitch OAuth client credentials. A free Twitch developer application is required.</p>
+      <ol>
+        <li>Open the <a href="https://dev.twitch.tv/console/apps" target="_blank" rel="noopener noreferrer">Twitch Developer Console</a> and select Register Your Application.</li>
+        <li>Register the application with these values:
+          <dl>
+            <dt>Name</dt><dd>Emby IGDB (or another unique name)</dd>
+            <dt>OAuth Redirect URLs</dt><dd>Your Emby HTTPS URL, for example <code>https://emby.example.com</code>. Click Add. The plugin does not use this URL.</dd>
+            <dt>Category</dt><dd>Application Integration</dd>
+            <dt>Client Type</dt><dd>Confidential</dd>
+          </dl>
+        </li>
+        <li>Create the application, open Manage, copy the Client ID and generate a Client Secret using New Secret.</li>
+        <li>Enter both values below and save. No Twitch user login or OAuth callback is required.</li>
+      </ol>
+      <p class="fieldDescription">Credentials are stored in the Emby plugin configuration. Do not share your Client Secret. See the <a href="https://api-docs.igdb.com/" target="_blank" rel="noopener noreferrer">IGDB API documentation</a> for details.</p>
       <div class="inputContainer">
         <label class="inputLabel inputLabelUnfocused" for="igdbClientId">Twitch Client ID</label>
         <input is="emby-input" id="igdbClientId" type="text" autocomplete="off" />

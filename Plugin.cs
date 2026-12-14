@@ -49,8 +49,8 @@ namespace Emby.IGDB
         public const string ProviderKey = "IGDB";
         public string Name => ProviderKey;
         public string Key => ProviderKey;
-        // IGDB web pages use a slug; a numeric IGDB ID does not form a valid web URL.
-        public string UrlFormatString => null;
+        // Numeric IDs can resolve through IGDB's suggested-game page rather than a direct redirect.
+        public string UrlFormatString => "https://www.igdb.com/games/{0}";
         public bool Supports(IHasProviderIds item) => item is Game;
     }
 }
