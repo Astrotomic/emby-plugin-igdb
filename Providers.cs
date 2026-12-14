@@ -28,7 +28,15 @@ namespace Emby.IGDB
                 Name = match.Name,
                 Overview = match.Summary,
                 ProductionYear = IgdbClient.Year(match),
-                Genres = match.Genres?.Select(g => g.Name).Where(g => !string.IsNullOrWhiteSpace(g)).Distinct().ToArray()
+                Genres = Names(match.Genres),
+                CommunityRating = Score(match.Rating, 10),
+                CriticRating = Score(match.CriticRating, 1),
+                Studios = (match.Companies ?? new List<IgdbCompany>())
+                    .Where(c => c != null && (c.Developer || c.Publisher))
+                    .Select(c => c.Company?.Name).Where(n => !string.IsNullOrWhiteSpace(n))
+                    .Distinct(StringComparer.OrdinalIgnoreCase).ToArray(),
+                Tags = Names(match.Themes, match.Keywords, match.GameModes, match.Perspectives, match.Collections, match.Franchises),
+                OfficialRating = CountryRating(match, info.MetadataCountryCode)
             };
             if (match.FirstReleaseDate.HasValue)
             {
@@ -55,6 +63,42 @@ namespace Emby.IGDB
         public Task<HttpResponseInfo> GetImageResponse(string url, CancellationToken token) =>
             throw new NotSupportedException("IGDB metadata searches do not return direct image responses.");
 
+        private static string[] Names(params List<IgdbNamed>[] groups) =>
+            groups.Where(g => g != null).SelectMany(g => g)
+                .Select(g => g?.Name?.Trim()).Where(n => !string.IsNullOrWhiteSpace(n))
+                .Distinct(StringComparer.OrdinalIgnoreCase).ToArray();
+
+        private static float? Score(double? value, double divisor) =>
+            value.HasValue && value.Value >= 0 && value.Value <= 100
+                ? (float?)(value.Value / divisor) : null;
+
+        private static string CountryRating(IgdbGame game, string country)
+        {
+            var code = (country ?? "").Trim().ToUpperInvariant();
+            string board;
+            switch (code)
+            {
+                case "DE": case "DEU": board = "USK"; break;
+                case "US": case "USA": case "CA": case "CAN": board = "ESRB"; break;
+                case "JP": case "JPN": board = "CERO"; break;
+                case "AU": case "AUS": board = "ACB"; break;
+                case "KR": case "KOR": board = "GRAC"; break;
+                case "GB": case "GBR": case "FR": case "FRA": case "AT": case "AUT":
+                case "CH": case "CHE": case "NL": case "NLD": case "ES": case "ESP":
+                case "IT": case "ITA": case "BE": case "BEL": case "SE": case "SWE":
+                case "NO": case "NOR": case "DK": case "DNK": case "FI": case "FIN":
+                case "PL": case "POL": case "PT": case "PRT": case "IE": case "IRL": board = "PEGI"; break;
+                default: return null;
+            }
+            var ratings = (game.AgeRatings ?? new List<IgdbAgeRating>())
+                .Where(r => string.Equals(r?.Organization?.Name, board, StringComparison.OrdinalIgnoreCase))
+                .Select(r => r.Category?.Rating?.Trim()).Where(r => !string.IsNullOrWhiteSpace(r))
+                .Distinct(StringComparer.OrdinalIgnoreCase).ToArray();
+            if (ratings.Length != 1) return null;
+            return ratings[0].StartsWith(board, StringComparison.OrdinalIgnoreCase)
+                ? ratings[0] : board + " " + ratings[0];
+        }
+
         private async Task<IgdbGame> FindExact(GameInfo info, CancellationToken token)
         {
             var id = info.GetProviderId(Name);
@@ -65,12 +109,12 @@ namespace Emby.IGDB
             }
             if (string.IsNullOrWhiteSpace(info.Name)) return null;
             var found = await IgdbClient.Search(info.Name, token).ConfigureAwait(false);
-            var exact = found.Where(g => string.Equals(g.Name?.Trim(), info.Name.Trim(), StringComparison.OrdinalIgnoreCase)).ToArray();
+            var exact = found.Where(g => (string.Equals(g.Name?.Trim(), info.Name.Trim(), StringComparison.OrdinalIgnoreCase) || Names(g.AlternativeNames).Any(n => string.Equals(n, info.Name.Trim(), StringComparison.OrdinalIgnoreCase)))).ToArray();
             if (info.Year.HasValue)
             {
                 var year = exact.Where(g => IgdbClient.Year(g) == info.Year).ToArray();
                 if (year.Length == 1) return year[0];
-                if (year.Length > 1) return null;
+                return null;
             }
             if (exact.Length == 1) return exact[0];
             if (exact.Length > 1)

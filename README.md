@@ -41,3 +41,7 @@ The project targets netstandard2.0 and uses the same Emby SDK package baseline a
 - [IGDB API](https://api-docs.igdb.com/)
 - [Twitch Client Credentials](https://dev.twitch.tv/docs/authentication/getting-tokens-oauth/)
 - [Emby plugin documentation](https://dev.emby.media/)
+
+## Extended metadata (0.2.0)
+
+Community ratings are converted from IGDB's 0–100 scale to Emby's 0–10 scale; critic ratings remain 0–100. Developers and publishers populate Studios. Themes, keywords, modes, perspectives, collections and franchises populate deduplicated Tags. Alternative names participate in exact matching. Age ratings use the library's country-specific board where an unambiguous rating exists. Collections/franchises are tags, not automatically created Emby collections. Descriptions and artwork remain IGDB defaults; localized text and image selection are not implemented.

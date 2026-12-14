@@ -23,9 +23,41 @@ namespace Emby.IGDB
         [DataMember(Name = "first_release_date")] public long? FirstReleaseDate { get; set; }
         [DataMember(Name = "genres")] public List<IgdbNamed> Genres { get; set; }
         [DataMember(Name = "platforms")] public List<IgdbNamed> Platforms { get; set; }
+        [DataMember(Name = "rating")] public double? Rating { get; set; }
+        [DataMember(Name = "aggregated_rating")] public double? CriticRating { get; set; }
+        [DataMember(Name = "themes")] public List<IgdbNamed> Themes { get; set; }
+        [DataMember(Name = "keywords")] public List<IgdbNamed> Keywords { get; set; }
+        [DataMember(Name = "game_modes")] public List<IgdbNamed> GameModes { get; set; }
+        [DataMember(Name = "player_perspectives")] public List<IgdbNamed> Perspectives { get; set; }
+        [DataMember(Name = "collections")] public List<IgdbNamed> Collections { get; set; }
+        [DataMember(Name = "franchises")] public List<IgdbNamed> Franchises { get; set; }
+        [DataMember(Name = "involved_companies")] public List<IgdbCompany> Companies { get; set; }
+        [DataMember(Name = "age_ratings")] public List<IgdbAgeRating> AgeRatings { get; set; }
+        [DataMember(Name = "alternative_names")] public List<IgdbNamed> AlternativeNames { get; set; }
         [DataMember(Name = "cover")] public IgdbImage Cover { get; set; }
         [DataMember(Name = "artworks")] public List<IgdbImage> Artworks { get; set; }
         [DataMember(Name = "screenshots")] public List<IgdbImage> Screenshots { get; set; }
+    }
+
+    [DataContract]
+    internal sealed class IgdbCompany
+    {
+        [DataMember(Name = "company")] public IgdbNamed Company { get; set; }
+        [DataMember(Name = "developer")] public bool Developer { get; set; }
+        [DataMember(Name = "publisher")] public bool Publisher { get; set; }
+    }
+
+    [DataContract]
+    internal sealed class IgdbAgeRating
+    {
+        [DataMember(Name = "organization")] public IgdbNamed Organization { get; set; }
+        [DataMember(Name = "rating_category")] public IgdbRatingCategory Category { get; set; }
+    }
+
+    [DataContract]
+    internal sealed class IgdbRatingCategory
+    {
+        [DataMember(Name = "rating")] public string Rating { get; set; }
     }
 
     [DataContract]
@@ -41,7 +73,7 @@ namespace Emby.IGDB
 
     internal static class IgdbClient
     {
-        private const string Fields = "id,name,slug,summary,first_release_date,genres.name,platforms.name,cover.image_id,artworks.image_id,screenshots.image_id";
+        private const string Fields = "id,name,slug,summary,first_release_date,genres.name,platforms.name,cover.image_id,artworks.image_id,screenshots.image_id,rating,aggregated_rating,themes.name,keywords.name,game_modes.name,player_perspectives.name,collections.name,franchises.name,involved_companies.company.name,involved_companies.developer,involved_companies.publisher,age_ratings.organization.name,age_ratings.rating_category.rating,alternative_names.name";
         private static readonly HttpClient Http = new HttpClient { Timeout = TimeSpan.FromSeconds(25) };
         private static readonly SemaphoreSlim Gate = new SemaphoreSlim(1, 1);
         private static string cachedClientId, cachedClientSecret, cachedToken;
