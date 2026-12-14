@@ -36,7 +36,7 @@ namespace Emby.IGDB
                     .Where(c => c != null && (c.Developer || c.Publisher))
                     .Select(c => c.Company?.Name).Where(n => !string.IsNullOrWhiteSpace(n))
                     .Distinct(StringComparer.OrdinalIgnoreCase).ToArray(),
-                Tags = Names(match.Themes, match.Keywords, match.GameModes, match.Perspectives),
+                Tags = Names(match.Themes, match.Keywords, match.GameModes, match.Perspectives, match.Collections, match.Franchises),
                 OfficialRating = CountryRating(match, info.MetadataCountryCode)
             };
             if (match.FirstReleaseDate.HasValue)
