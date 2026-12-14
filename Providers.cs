@@ -142,7 +142,7 @@ namespace Emby.IGDB
                 return byId.Count == 1 ? byId[0] : null;
             }
             if (string.IsNullOrWhiteSpace(info.Name)) return null;
-            var platform = IgdbMatching.ResolvePlatform(info.Path, info.GameSystem, out var reason);
+            var platform = IgdbMatching.ResolvePlatform(info.Path, null, out var reason);
             if (platform == null)
             {
                 logger.Warn("IGDB automatic match rejected: title={0}; path={1}; reason={2}", info.Name, info.Path, reason);
